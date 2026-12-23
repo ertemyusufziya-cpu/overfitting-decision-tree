@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
-from sklearn.datasets import load_breast_cancer
+from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
@@ -12,21 +12,35 @@ OUTPUT_DIR = Path("outputs")
 
 
 def veri_yukle_ve_bol(test_size=0.30, random_state=42):
-    """Breast Cancer Wisconsin veri setini yükler ve eğitim/test olarak ayırır."""
-    veri = load_breast_cancer()
+    """El yazısı rakamlar (load_digits) veri setini yükler ve eğitim/test olarak ayırır."""
+    veri = load_digits()
     X, y = veri.data, veri.target
-    return train_test_split(
+    X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=test_size, random_state=random_state, stratify=y
     )
+    return veri, X_train, X_test, y_train, y_test
+
+
+def ornek_rakamlari_kaydet(veri, dosya_yolu):
+    """Sunumda göstermek için ilk 10 el yazısı rakam örneğini görselleştirir."""
+    fig, eksenler = plt.subplots(2, 5, figsize=(8, 3.6))
+    for idx, ax in enumerate(eksenler.flat):
+        ax.imshow(veri.images[idx], cmap="gray_r")
+        ax.set_title(f"Etiket: {veri.target[idx]}", fontsize=10)
+        ax.axis("off")
+    fig.suptitle("Veri Setinden Örnek El Yazısı Rakamlar (8×8 Piksel)", fontsize=12, fontweight="bold")
+    plt.tight_layout()
+    plt.savefig(dosya_yolu, dpi=150)
+    plt.close()
 
 
 def metrikleri_hesapla(y_gercek, y_tahmin):
-    """Accuracy, precision, recall ve F1 skorlarını sözlük olarak döndürür."""
+    """Çok sınıflı sınıflandırma için accuracy, precision, recall ve F1 döndürür."""
     return {
         "accuracy": round(float(accuracy_score(y_gercek, y_tahmin)), 4),
-        "precision": round(float(precision_score(y_gercek, y_tahmin)), 4),
-        "recall": round(float(recall_score(y_gercek, y_tahmin)), 4),
-        "f1": round(float(f1_score(y_gercek, y_tahmin)), 4),
+        "precision": round(float(precision_score(y_gercek, y_tahmin, average="weighted", zero_division=0)), 4),
+        "recall": round(float(recall_score(y_gercek, y_tahmin, average="weighted", zero_division=0)), 4),
+        "f1": round(float(f1_score(y_gercek, y_tahmin, average="weighted", zero_division=0)), 4),
     }
 
 
@@ -79,18 +93,18 @@ def dt_grafigi_kaydet(df_dt, en_iyi_satir, dosya_yolu):
     plt.annotate(
         f"En iyi nokta\nd={en_iyi_d}, acc={en_iyi_test:.3f}",
         xy=(en_iyi_d, en_iyi_test),
-        xytext=(min(en_iyi_d + 1.5, 16), en_iyi_test - 0.05),
+        xytext=(max(en_iyi_d - 4.5, 2), en_iyi_test - 0.16),
         arrowprops=dict(arrowstyle="->", color="red"),
     )
 
     plt.axvspan(1, en_iyi_d, color="blue", alpha=0.05, label="Eksik öğrenme → Denge")
     plt.axvspan(en_iyi_d, 20, color="red", alpha=0.06, label="Aşırı öğrenme eğilimi")
 
-    plt.title("Karar Ağacı: max_depth Değerine Göre Eğitim ve Test Accuracy")
+    plt.title("Karar Ağacı (El Yazısı Rakamlar): max_depth Değerine Göre Eğitim ve Test Accuracy")
     plt.xlabel("max_depth")
     plt.ylabel("Accuracy")
     plt.xticks(range(1, 21))
-    plt.ylim(0.85, 1.015)
+    plt.ylim(0.10, 1.05)
     plt.grid(True, alpha=0.3)
     plt.legend(loc="lower right")
     plt.tight_layout()
@@ -131,6 +145,7 @@ def rf_grafigi_kaydet(df_rf, dosya_yolu):
     plt.title("Random Forest (Bonus): n_estimators Değerine Göre Eğitim ve Test Accuracy")
     plt.xlabel("n_estimators (Ağaç Sayısı)")
     plt.ylabel("Accuracy")
+    plt.ylim(0.65, 1.03)
     plt.grid(True, alpha=0.3)
     plt.legend(loc="lower right")
     plt.tight_layout()
@@ -152,7 +167,8 @@ def markdown_tablo_yaz(df, sutunlar, dosya_yolu):
 
 def main():
     OUTPUT_DIR.mkdir(exist_ok=True)
-    X_train, X_test, y_train, y_test = veri_yukle_ve_bol()
+    veri, X_train, X_test, y_train, y_test = veri_yukle_ve_bol()
+    ornek_rakamlari_kaydet(veri, OUTPUT_DIR / "ornek_rakamlar.png")
 
     # 1. Decision Tree deneyi
     df_dt = karar_agaci_deneyi(X_train, X_test, y_train, y_test, max_derinlik=20)
@@ -180,8 +196,10 @@ def main():
 
     # 3. Özet JSON çıktısı
     ozet = {
-        "veri_seti": "Breast Cancer Wisconsin (Diagnostic) - sklearn.datasets.load_breast_cancer",
+        "veri_seti": "Optical Recognition of Handwritten Digits - sklearn.datasets.load_digits",
+        "ornek_ozellik_sinif": "1797 örnek, 64 piksel özelliği (8x8), 10 sınıf (0-9)",
         "egitim_test_orani": "70/30 (stratify=True, random_state=42)",
+        "metrik_ortalama": "weighted (çok sınıflı)",
         "decision_tree_en_iyi": {
             "max_depth": int(en_iyi_satir["max_depth"]),
             "train_accuracy": float(en_iyi_satir["train_accuracy"]),
@@ -217,4 +235,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

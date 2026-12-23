@@ -1,0 +1,28 @@
+{
+  "veri_seti": "Optical Recognition of Handwritten Digits - sklearn.datasets.load_digits",
+  "ornek_ozellik_sinif": "1797 örnek, 64 piksel özelliği (8x8), 10 sınıf (0-9)",
+  "egitim_test_orani": "70/30 (stratify=True, random_state=42)",
+  "metrik_ortalama": "weighted (çok sınıflı)",
+  "decision_tree_en_iyi": {
+    "max_depth": 10,
+    "train_accuracy": 0.9936,
+    "test_accuracy": 0.8574,
+    "test_precision": 0.863,
+    "test_recall": 0.8574,
+    "test_f1": 0.8582,
+    "acc_fark": 0.1362
+  },
+  "decision_tree_max_depth_20": {
+    "train_accuracy": 1.0,
+    "test_accuracy": 0.8519,
+    "acc_fark": 0.1481
+  },
+  "random_forest_en_iyi": {
+    "n_estimators": 300,
+    "train_accuracy": 1.0,
+    "test_accuracy": 0.9685,
+    "test_precision": 0.9694,
+    "test_recall": 0.9685,
+    "test_f1": 0.9683
+  }
+}
