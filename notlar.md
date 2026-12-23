@@ -1,0 +1,8 @@
+# Geliştirme Notları (Ne Denedim, Ne Yanlış Gitti, Nasıl Düzelttim?)
+
+1. Projeye açık lisanslı ve dışarıdan indirme gerektirmeyen **El Yazısı Rakamlar (`load_digits()`, 0–9)** veri setiyle başladım.
+2. Veri seti 10 sınıflı olduğu için `precision_score`, `recall_score` ve `f1_score` fonksiyonlarının varsayılan ikili ayarının uygun olmadığını fark ettim; `metrikleri_hesapla()` içinde `average="weighted"` ve `zero_division=0` parametrelerini ekleyerek çok sınıflı metrikleri doğru hesapladım.
+3. `load_digits()` üzerinde sığ ağaçlarda (`max_depth=1..3`) 10 sınıfı birden ayırmak zor olduğu için doğruluk skorları çok düşük başlıyor; ilk denemede grafiğin y-ekseni dar kalacağı için eksen aralığını `ylim(0.10, 1.05)` olarak genişlettim.
+4. Kodun ilk sürümünü VS Code'da açtığımda Pylance, `pandas`, `matplotlib` ve `scikit-learn` satırlarında 7 adet `reportMissingModuleSource` uyarısı gösterdi; paketleri `python -m pip install -r requirements.txt` ile Python 3.14 ortamına kurup VS Code yorumlayıcısını Python 3.14 seçerek uyarıları giderdim.
+5. `docs/akis_semasi.png` dosyasının ilk sürümünde uzun dosya adları kutu dışına taşmıştı; kutu genişliklerini artırıp `outputs/` dosya adlarını iki satıra bölerek ve `ornek_rakamlar.png` çıktısını ekleyerek şemayı okunabilir hâle getirdim.
+6. Sunumda veri setini somut göstermek için `ornek_rakamlari_kaydet()` fonksiyonunu ekleyip ilk 10 el yazısı rakamın `8×8` piksel görüntüsünü `outputs/ornek_rakamlar.png` olarak kaydettim.
