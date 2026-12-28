@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import cast
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.datasets import load_digits
@@ -7,13 +8,14 @@ from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+from sklearn.utils import Bunch
 
 OUTPUT_DIR = Path("outputs")
 
 
 def veri_yukle_ve_bol(test_size=0.30, random_state=42):
     """El yazısı rakamlar (load_digits) veri setini yükler ve eğitim/test olarak ayırır."""
-    veri = load_digits()
+    veri = cast(Bunch, load_digits())
     X, y = veri.data, veri.target
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=test_size, random_state=random_state, stratify=y
@@ -87,7 +89,6 @@ def dt_grafigi_kaydet(df_dt, en_iyi_satir, dosya_yolu):
     plt.plot(df_dt["max_depth"], df_dt["train_accuracy"], marker="o", label="Eğitim Accuracy")
     plt.plot(df_dt["max_depth"], df_dt["test_accuracy"], marker="s", label="Test Accuracy")
 
-    # En uygun derinlik ve kırılma noktası işareti
     plt.axvline(en_iyi_d, color="green", linestyle="--", label=f"En uygun derinlik (d={en_iyi_d})")
     plt.scatter([en_iyi_d], [en_iyi_test], color="red", s=110, zorder=5)
     plt.annotate(
